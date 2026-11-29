@@ -7578,7 +7578,7 @@ theorem Bounds.mul {scale loP hiP loQ hiQ : ℤ} {P Q : ℤ[X]} {k : ℕ}
   simp only [Finset.mul_sum,← Finset.sum_add_distrib]
   constructor <;> apply Finset.sum_le_sum <;> intro ij inSum
   all_goals
-    have hk := Finset.mem_antidiagonal.mp inSum
+    have hk := Finset.HasAntidiagonal.mem_antidiagonal.mp inSum
     have i : ij.1 ≤ k := by omega
     have j : ij.2 ≤ k := by omega
     have size : (ij.1 : ℤ)+(ij.2 : ℤ) = (k : ℤ) := by exact_mod_cast hk
@@ -7818,7 +7818,9 @@ theorem constant_payment {P Q : ℤ[X]} (hnP : ∀ k, 0 ≤ P.coeff k) (hnQ : �
     P.coeff i*Q.coeff 0 ≤ (P*Q).coeff i := by
   rw [coeff_mul]
   exact Finset.single_le_sum (f := fun a : ℕ × ℕ => P.coeff a.1*Q.coeff a.2)
-    (fun a _ => mul_nonneg (hnP _) (hnQ _)) (show (i,0) ∈ Finset.antidiagonal i by simp)
+    (fun a _ => mul_nonneg (hnP _) (hnQ _))
+    (show (i,0) ∈ Finset.HasAntidiagonal.antidiagonal i by
+      simp [Finset.HasAntidiagonal.mem_antidiagonal])
 
 private theorem shift {P H : ℤ[X]} {a b : ℤ} (eq : P=C a+C b*X+X^2*H) : P.divX.divX=H := by
   ext i
@@ -8675,7 +8677,7 @@ theorem quadratic_payment (n : ℕ) (hn : 0 < n) {D E : ℤ[X]}
     rw [coeff_mul]
     exact Finset.single_le_sum (f := fun a : ℕ × ℕ => D.coeff a.1 * E.coeff a.2)
       (fun a _ => mul_nonneg (hd _) (he _))
-      (show (2,0) ∈ Finset.antidiagonal 2 by decide)
+      (show (2,0) ∈ Finset.HasAntidiagonal.antidiagonal (2 : ℕ) by decide)
   apply coeffBound.trans
   unfold correction
   simpa only [Nat.factorial_zero,Nat.cast_one,one_mul,zero_add] using
@@ -8761,7 +8763,7 @@ theorem coefficients_vanish (q : ℤ) (rings : List ℕ) (k : ℕ) (large : vert
     rw [coeff_mul]
     apply Finset.sum_eq_zero
     intro ij mem
-    have sum := Finset.mem_antidiagonal.mp mem
+    have sum := Finset.HasAntidiagonal.mem_antidiagonal.mp mem
     by_cases above : l+2 < ij.1
     · rw [bare_vanish q l ij.1 above,zero_mul]
     · rw [ih ij.2 (by omega),mul_zero]
@@ -9688,7 +9690,6 @@ noncomputable def splitEquiv (disjoint : ∀ v ∈ L, ¬ ordinary v a ∧ ¬ ord
 noncomputable def trace (p : Frozen ordinary L) : Trace {v // v ∈ L} :=
   TraceSymmetry.rename (embedFree ordinary L p) (classify p.val.2 p.val.1 a b)
 
-omit [Fintype α] in
 theorem outcome_trace (x : {v // v ∈ L} → Bool) (p : Frozen ordinary L) :
     outcome x (trace ordinary L a b p) =
       if (weakGraph (materialize ordinary L a b x p)).Connected then 1 else 0 := by
@@ -10715,7 +10716,8 @@ private theorem constant_mul_le {P Q : ℤ[X]} (hP : ∀ k, 0 ≤ P.coeff k)
   rw [coeff_mul]
   exact Finset.single_le_sum (f := fun a : ℕ × ℕ => P.coeff a.1 * Q.coeff a.2)
     (fun a _ => mul_nonneg (hP _) (hQ _))
-    (show (0,k) ∈ Finset.antidiagonal k by simp [Finset.mem_antidiagonal])
+    (show (0,k) ∈ Finset.HasAntidiagonal.antidiagonal k by
+      simp [Finset.HasAntidiagonal.mem_antidiagonal])
 
 private theorem compensation (q : ℤ) (b : ℕ) (hq : (b : ℤ)+4 ≤ q) :
     ∀ j : ℕ, 2*(b : ℤ)^2+3*((j : ℤ)+5)*(b : ℤ) ≤
